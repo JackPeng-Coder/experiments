@@ -1,0 +1,15 @@
+# 原始教材 PDF（版权与体积原因不入库）
+化学*.pdf
+物理*.pdf
+生物学*.pdf
+
+# 中间文件
+work/
+pdf_inventory.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Office 临时文件
+~$*
