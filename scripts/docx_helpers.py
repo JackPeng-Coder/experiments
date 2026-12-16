@@ -7,6 +7,8 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.oxml import parse_xml
+from mathify import texify, latex_to_omml_xml, normalize_inline_chem
 
 # ---------- 基础 ----------
 
@@ -34,19 +36,58 @@ def set_run_font(run, east='宋体', ascii_f='Calibri', size=10.5, bold=None, it
     rFonts.set(qn('w:ascii'), ascii_f)
     rFonts.set(qn('w:hAnsi'), ascii_f)
 
+def _inject_omml_rpr(root, size, color=None, east='宋体'):
+    """为 OMML 中的每个 m:r 注入字号/颜色，使其与所在段落字号一致。"""
+    sz = str(int(round(size * 2)))
+    for r in root.iter(qn('m:r')):
+        w_rPr = OxmlElement('w:rPr')
+        rFonts = OxmlElement('w:rFonts')
+        rFonts.set(qn('w:ascii'), 'Cambria Math'); rFonts.set(qn('w:hAnsi'), 'Cambria Math')
+        rFonts.set(qn('w:eastAsia'), east); rFonts.set(qn('w:cs'), 'Cambria Math')
+        w_rPr.append(rFonts)
+        if color:
+            c = OxmlElement('w:color'); c.set(qn('w:val'), color.lstrip('#')); w_rPr.append(c)
+        szEl = OxmlElement('w:sz'); szEl.set(qn('w:val'), sz); w_rPr.append(szEl)
+        szCs = OxmlElement('w:szCs'); szCs.set(qn('w:val'), sz); w_rPr.append(szCs)
+        m_rPr = r.find(qn('m:rPr'))
+        if m_rPr is not None:
+            m_rPr.addnext(w_rPr)
+        else:
+            r.insert(0, w_rPr)
+
+def append_omml(paragraph, latex, size=10.5, color=None):
+    try:
+        xml = latex_to_omml_xml(latex)
+        el = parse_xml(xml)
+        _inject_omml_rpr(el, size, color)
+        paragraph._p.append(el)
+    except Exception as e:
+        r = paragraph.add_run(latex)
+        set_run_font(r, size=size, color=color or '1F2933')
+
 def add_rich(paragraph, text, east='宋体', ascii_f='Calibri', size=10.5, color='1F2933', bold=False,
              italic=False, primary=None, bold_color=None):
-    """支持 **加粗** 的富文本。"""
+    """支持 **加粗** 与 $...$（自动识别公式并经 LaTeX→OMML 渲染）的富文本。"""
+    text = texify(text or '')
     parts = re.split(r'(\*\*.*?\*\*)', text)
     for part in parts:
         if not part:
             continue
         is_bold = part.startswith('**') and part.endswith('**') and len(part) >= 4
         s = part[2:-2] if is_bold else part
-        r = paragraph.add_run(s)
-        set_run_font(r, east=east, ascii_f=ascii_f, size=size,
-                     bold=(True if is_bold else bold), italic=italic,
-                     color=(bold_color if (is_bold and bold_color) else color))
+        # 处理行内公式
+        subparts = re.split(r'(\$[^$]+\$)', s)
+        for sp in subparts:
+            if not sp:
+                continue
+            if sp.startswith('$') and sp.endswith('$') and len(sp) >= 3:
+                append_omml(paragraph, sp[1:-1], size=size, color=color)
+            else:
+                sp = normalize_inline_chem(sp)
+                r = paragraph.add_run(sp)
+                set_run_font(r, east=east, ascii_f=ascii_f, size=size,
+                             bold=(True if is_bold else bold), italic=italic,
+                             color=(bold_color if (is_bold and bold_color) else color))
     return paragraph
 
 def para_fmt(p, before=0, after=0, line=1.18, align=None, keep_next=False, keep_together=False,
