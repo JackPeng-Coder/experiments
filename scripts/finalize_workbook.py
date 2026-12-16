@@ -36,9 +36,9 @@ def main():
                     if ch.isdigit(): lvl = int(ch); break
                 if lvl is None: lvl = 2
                 if lvl == 1:
-                    size, bold, color, before, after, left, east = 11.0, True, '132238', 4.5, 1, 0, '微软雅黑'
+                    size, bold, color, before, after, left, east = 11.0, True, '111111', 4.5, 1, 0, '微软雅黑'
                 else:
-                    size, bold, color, before, after, left, east = 9.4, False, '1F4E79', 1, 0, 16, '微软雅黑'
+                    size, bold, color, before, after, left, east = 9.4, False, '222222', 1, 0, 16, '微软雅黑'
                 rng = p.Range
                 rng.Font.Name = 'Calibri'; rng.Font.NameFarEast = east; rng.Font.Size = size
                 rng.Font.Bold = 1 if bold else 0; rng.Font.Color = rgb_int(color); rng.Font.Underline = 0

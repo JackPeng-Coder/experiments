@@ -16,6 +16,23 @@ def rgb(hexstr):
     hexstr = hexstr.lstrip('#')
     return RGBColor(int(hexstr[0:2], 16), int(hexstr[2:4], 16), int(hexstr[4:6], 16))
 
+def mono_color(hexstr):
+    """将任意颜色转为灰度色值：保证全文黑白灰、无彩色元素。"""
+    if not hexstr:
+        return hexstr
+    h = hexstr.lstrip('#')
+    if len(h) != 6:
+        return hexstr
+    try:
+        r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    except ValueError:
+        return hexstr
+    # 保持很浅的边框/背景色仍为浅灰；文字色转深灰
+    y = int(0.299 * r + 0.587 * g + 0.114 * b)
+    if y > 225:
+        y = 210
+    return f'{y:02X}{y:02X}{y:02X}'
+
 def set_run_font(run, east='宋体', ascii_f='Calibri', size=10.5, bold=None, italic=None, color=None):
     # 兼容直接以第6个位置参数传入颜色的调用
     if isinstance(italic, str) and color is None:
@@ -27,7 +44,7 @@ def set_run_font(run, east='宋体', ascii_f='Calibri', size=10.5, bold=None, it
     if italic is not None:
         run.italic = italic
     if color:
-        run.font.color.rgb = rgb(color)
+        run.font.color.rgb = rgb(mono_color(color))
     rPr = run._element.get_or_add_rPr()
     rFonts = rPr.find(qn('w:rFonts'))
     if rFonts is None:
@@ -46,7 +63,7 @@ def _inject_omml_rpr(root, size, color=None, east='宋体'):
         rFonts.set(qn('w:eastAsia'), east); rFonts.set(qn('w:cs'), 'Cambria Math')
         w_rPr.append(rFonts)
         if color:
-            c = OxmlElement('w:color'); c.set(qn('w:val'), color.lstrip('#')); w_rPr.append(c)
+            c = OxmlElement('w:color'); c.set(qn('w:val'), mono_color(color)); w_rPr.append(c)
         szEl = OxmlElement('w:sz'); szEl.set(qn('w:val'), sz); w_rPr.append(szEl)
         szCs = OxmlElement('w:szCs'); szCs.set(qn('w:val'), sz); w_rPr.append(szCs)
         m_rPr = r.find(qn('m:rPr'))
@@ -112,6 +129,7 @@ def para_fmt(p, before=0, after=0, line=1.18, align=None, keep_next=False, keep_
     return p
 
 def add_bottom_border(paragraph, color='D9DEE5', sz=6, space=2):
+    color = 'B3B3B3'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = pPr.find(qn('w:pBdr'))
     if pBdr is None:
@@ -122,6 +140,7 @@ def add_bottom_border(paragraph, color='D9DEE5', sz=6, space=2):
     pBdr.append(bottom)
 
 def add_top_border(paragraph, color='D9DEE5', sz=6, space=2):
+    color = 'B3B3B3'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = pPr.find(qn('w:pBdr'))
     if pBdr is None:
@@ -132,16 +151,11 @@ def add_top_border(paragraph, color='D9DEE5', sz=6, space=2):
     pBdr.append(top)
 
 def add_left_border(paragraph, color='1F4E79', sz=18, space=6):
-    pPr = paragraph._p.get_or_add_pPr()
-    pBdr = pPr.find(qn('w:pBdr'))
-    if pBdr is None:
-        pBdr = OxmlElement('w:pBdr'); pPr.append(pBdr)
-    left = OxmlElement('w:left')
-    left.set(qn('w:val'), 'single'); left.set(qn('w:sz'), str(sz))
-    left.set(qn('w:space'), str(space)); left.set(qn('w:color'), color)
-    pBdr.append(left)
+    # 纯白极简：不使用装饰性左边条
+    return paragraph
 
 def add_para_border(paragraph, color='D9DEE5', sz=4, space=4):
+    color = 'BFBFBF'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = OxmlElement('w:pBdr')
     for side in ('top', 'left', 'bottom', 'right'):
@@ -152,9 +166,8 @@ def add_para_border(paragraph, color='D9DEE5', sz=4, space=4):
     pPr.append(pBdr)
 
 def shade_paragraph(paragraph, fill='F3F5F7'):
-    pPr = paragraph._p.get_or_add_pPr()
-    shd = OxmlElement('w:shd'); shd.set(qn('w:val'), 'clear'); shd.set(qn('w:color'), 'auto'); shd.set(qn('w:fill'), fill)
-    pPr.append(shd)
+    # 纯白背景：不使用段落底纹
+    return paragraph
 
 def add_page_number_field(paragraph, prefix='— 第 ', suffix=' 页 —', size=8.5, color='7A8494'):
     def _run(t):
@@ -184,11 +197,12 @@ def set_section_page_number(section, fmt='decimal', start=1):
 # ---------- 表格 ----------
 
 def set_cell_shading(cell, fill):
+    # 纯白背景：所有单元格一律白底
     tcPr = cell._tc.get_or_add_tcPr()
     shd = tcPr.find(qn('w:shd'))
     if shd is None:
         shd = OxmlElement('w:shd'); tcPr.append(shd)
-    shd.set(qn('w:val'), 'clear'); shd.set(qn('w:color'), 'auto'); shd.set(qn('w:fill'), fill)
+    shd.set(qn('w:val'), 'clear'); shd.set(qn('w:color'), 'auto'); shd.set(qn('w:fill'), 'FFFFFF')
 
 def set_cell_width(cell, cm):
     cell.width = Cm(cm)
@@ -221,6 +235,7 @@ def set_table_cell_margins(table, top=40, bottom=40, left=80, right=80):
         el.set(qn('w:w'), str(v)); el.set(qn('w:type'), 'dxa')
 
 def set_cell_borders(cell, color='D9DEE5', sz=4, sides=('top', 'left', 'bottom', 'right')):
+    color = 'BFBFBF'
     tcPr = cell._tc.get_or_add_tcPr()
     tcB = tcPr.find(qn('w:tcBorders'))
     if tcB is None:
@@ -233,6 +248,7 @@ def set_cell_borders(cell, color='D9DEE5', sz=4, sides=('top', 'left', 'bottom',
         el.set(qn('w:space'), '0'); el.set(qn('w:color'), color)
 
 def set_table_borders(table, color='D9DEE5', sz=4, inside=True):
+    color = 'BFBFBF'
     tblPr = table._tbl.tblPr
     borders = tblPr.find(qn('w:tblBorders'))
     if borders is None:

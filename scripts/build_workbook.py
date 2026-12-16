@@ -45,7 +45,6 @@ def add_wb_header_footer(section):
     para_fmt(hp, before=0, after=0, line=1.0)
     hp.paragraph_format.tab_stops.add_tab_stop(Cm(17.2), WD_TAB_ALIGNMENT.RIGHT)
     r = hp.add_run('高中理化生实验配套习题册'); set_run_font(r, '微软雅黑', 'Calibri', 8, False, MUTED)
-    r = hp.add_run('\t同步训练 · 答案全解全析'); set_run_font(r, '微软雅黑', 'Calibri', 8, False, MUTED)
     add_bottom_border(hp, BORDER, 4, 3)
     fp = section.footer.paragraphs[0]; fp.text = ''
     para_fmt(fp, before=0, after=0, line=1.0, align=WD_ALIGN_PARAGRAPH.CENTER)
@@ -55,55 +54,27 @@ def add_wb_header_footer(section):
 
 def add_cover(doc):
     sec = doc.sections[0]
-    bd.setup_section(sec, top=1.3, bottom=1.2, left=1.9, right=1.9)
-    t = doc.add_table(rows=1, cols=3)
-    set_table_fixed(t, [5.733, 5.733, 5.733]); clear_table_borders(t); set_table_cell_margins(t, 0, 0, 0, 0)
-    for i, col in enumerate(['1F4E79', 'B45309', '2F6B3F']):
-        set_cell_shading(t.cell(0, i), col); set_row_height(t.rows[0], 0.36)
-        p = t.cell(0, i).paragraphs[0]; para_fmt(p, 0, 0, 1.0); r = p.add_run(''); set_run_font(r, size=1)
-    spacer(doc, 14)
-    p = doc.add_paragraph(); para_fmt(p, before=0, after=4, line=1.1)
-    r = p.add_run('WORKBOOK  /  COMPANION EXERCISES'); set_run_font(r, 'Calibri', 'Calibri', 9.5, True, 'B45309')
-    p = doc.add_paragraph(); para_fmt(p, before=0, after=2, line=1.05)
-    r = p.add_run('高中理化生实验配套习题册'); set_run_font(r, '微软雅黑', 'Calibri', 35, True, '132238')
-    p = doc.add_paragraph(); para_fmt(p, before=2, after=1, line=1.08)
-    for txt, col in [('物理', '1F4E79'), (' · ', '9AA4B2'), ('化学', 'B45309'), (' · ', '9AA4B2'), ('生物', '2F6B3F')]:
-        r = p.add_run(txt); set_run_font(r, '微软雅黑', 'Calibri', 23, True, col)
-    p = doc.add_paragraph(); para_fmt(p, before=2, after=9, line=1.15)
-    r = p.add_run('同步训练 · 实验探究 · 高考提升'); set_run_font(r, '微软雅黑', 'Calibri', 15.5, False, '475569')
-    p = doc.add_paragraph(); para_fmt(p, before=0, after=6, line=1.0); add_bottom_border(p, '132238', 12, 1)
-    p = doc.add_paragraph(); para_fmt(p, before=5, after=12, line=1.55, right=1.0)
-    add_rich(p, '配套《高中理科实验全解》使用，按 **16 个教材模块**编排 **128 道实验题**（物理 48 题、化学 40 题、生物学 40 题）。每模块 8 题：3 道选择、3 道填空与简答、2 道实验探究或综合应用；题题标注对应实验，答案另册附全解全析。', size=11, color='334155', bold_color='132238')
-    cards = [
-        ('物理', '1F4E79', 'EAF2FA', '48 道', '6 个模块', '纸带图像 / 电学实验 / 误差分析', '选择题 18 · 填空简答 18 · 探究综合 12'),
-        ('化学', 'B45309', 'FDF1E5', '40 道', '5 个模块', '气体制备 / 现象方程式 / 定量实验', '选择题 15 · 填空简答 15 · 探究综合 10'),
-        ('生物', '2F6B3F', 'EDF6E8', '40 道', '5 个模块', '显微观察 / 对照实验 / 教材实践', '选择题 15 · 填空简答 15 · 探究综合 10'),
+    bd.setup_section(sec, top=2.2, bottom=1.8, left=2.2, right=2.2)
+    p = doc.add_paragraph(); para_fmt(p, before=40, after=8, line=1.0)
+    r = p.add_run('高考实验配套训练'); set_run_font(r, '微软雅黑', 'Calibri', 9.5, False, MUTED)
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=6, line=1.05)
+    r = p.add_run('高中理化生实验配套习题册'); set_run_font(r, '微软雅黑', 'Calibri', 32, True, '111111')
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=2, line=1.15)
+    r = p.add_run('物理 · 化学 · 生物'); set_run_font(r, '微软雅黑', 'Calibri', 20, False, '111111')
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=14, line=1.15)
+    r = p.add_run('同步训练 · 实验探究 · 高考提升'); set_run_font(r, '微软雅黑', 'Calibri', 14, False, '333333')
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=16, line=1.0); add_bottom_border(p, '111111', 8, 1)
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=12, line=1.55, right=0.5)
+    add_rich(p, '配套《高中理科实验全解》使用。按16个教材模块编排128道实验题，每模块8题：选择题3道、填空与简答3道、实验探究或综合应用2道；每题标注对应复习实验，参考答案与解析独立成篇。', size=11, color='222222')
+    rows = [
+        ['物理', '6个模块', '48道', '选择题18 · 填空简答18 · 探究综合12'],
+        ['化学', '5个模块', '40道', '选择题15 · 填空简答15 · 探究综合10'],
+        ['生物学', '5个模块', '40道', '选择题15 · 填空简答15 · 探究综合10'],
     ]
-    t = doc.add_table(rows=1, cols=3); set_table_fixed(t, [5.733, 5.733, 5.733]); clear_table_borders(t); set_table_cell_margins(t, 110, 100, 150, 150)
-    for i, (name, primary, light, cnt, mods, desc, detail) in enumerate(cards):
-        c = t.cell(0, i); set_cell_shading(c, light); set_cell_borders(c, primary, 6, ('top',))
-        p = c.paragraphs[0]; para_fmt(p, before=0, after=2, line=1.0)
-        r = p.add_run(name); set_run_font(r, '微软雅黑', 'Calibri', 19, True, primary)
-        p = c.add_paragraph(); para_fmt(p, before=2, after=2, line=1.1)
-        r = p.add_run(cnt); set_run_font(r, '微软雅黑', 'Calibri', 14, True, '132238')
-        r = p.add_run('　' + mods); set_run_font(r, '宋体', 'Calibri', 9, False, MUTED)
-        p = c.add_paragraph(); para_fmt(p, before=1, after=2, line=1.25)
-        r = p.add_run(desc); set_run_font(r, '宋体', 'Calibri', 8.8, False, '475569')
-        p = c.add_paragraph(); para_fmt(p, before=2, after=0, line=1.25)
-        r = p.add_run(detail); set_run_font(r, '宋体', 'Calibri', 8.2, False, MUTED)
-    set_row_height(t.rows[0], 4.7)
-    spacer(doc, 12)
-    t = doc.add_table(rows=1, cols=4); set_table_fixed(t, [4.3, 4.3, 4.3, 4.3]); clear_table_borders(t); set_table_cell_margins(t, 60, 60, 100, 100)
-    feats = [('128 道', '教材同步训练题'), ('16 个', '模块逐一对应'), ('8 题/模块', '选择 · 填空 · 探究'), ('全解全析', '答案与解析独立成篇')]
-    for i, (num, lab) in enumerate(feats):
-        c = t.cell(0, i); set_cell_shading(c, 'F8FAFC'); set_cell_borders(c, BORDER, 4, ('top', 'bottom'))
-        p = c.paragraphs[0]; para_fmt(p, 2, 0, 1.0, align=WD_ALIGN_PARAGRAPH.CENTER)
-        r = p.add_run(num); set_run_font(r, '微软雅黑', 'Calibri', 14.5, True, '132238')
-        p = c.add_paragraph(); para_fmt(p, 0, 2, 1.0, align=WD_ALIGN_PARAGRAPH.CENTER)
-        r = p.add_run(lab); set_run_font(r, '宋体', 'Calibri', 8.5, False, MUTED)
-    spacer(doc, 12)
-    p = doc.add_paragraph(); para_fmt(p, before=4, after=0, line=1.2); add_top_border(p, BORDER, 6, 6)
-    r = p.add_run('所有实验配图均取自教材  ·  题题标注对应复习实验  ·  2026 高考复习版'); set_run_font(r, '微软雅黑', 'Calibri', 8.6, False, MUTED)
+    add_data_table(doc, ['学科', '模块', '题量', '题型分布'], rows, [2.0, 2.2, 1.8, 9.8], body_size=9.0, header_size=9.0, first_col_bold=True, center_cols=(0, 1, 2), cell_tb=60, body_line=1.3)
+    spacer(doc, 26)
+    p = doc.add_paragraph(); para_fmt(p, before=0, after=0, line=1.4)
+    r = p.add_run('所有实验配图均取自教材  ·  题题标注对应复习实验  ·  2026 高考复习版'); set_run_font(r, '宋体', 'Calibri', 8.5, False, MUTED)
 
 # ---------------- 编写说明与目录 ----------------
 
@@ -132,8 +103,6 @@ def add_front_matter(doc):
     ]
     add_data_table(doc, ['学科', '模块数', '题量', '选择 / 填空简答 / 探究综合', '建议用时', '训练重点'], rows, [1.5, 1.5, 1.4, 4.1, 2.3, 6.2],
                    header_fill='1F2937', body_size=8.0, header_size=8.1, alt_fill='F8FAFC', cell_tb=26, center_cols=(0, 1, 2, 3, 4))
-    p = doc.add_paragraph(); para_fmt(p, before=5, after=0, line=1.3)
-    add_rich(p, '**提示：**答案单独成篇，建议做完一个模块后先只核对答案，不急着看解析；对错题先自己找错因，再对照解析与《复习全书》对应实验页。', size=8.6, color=MUTED, bold_color='132238')
     # 目录
     add_custom_title(doc, '目　录', '132238', 23, 0, 4, page_break=True)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=8, line=1.2)
@@ -151,9 +120,8 @@ def add_front_matter(doc):
 # ---------------- 题目 ----------------
 
 def add_type_label(doc, text, subject):
-    cfg = STYLES[subject]
-    p = doc.add_paragraph(); para_fmt(p, before=7, after=3, line=1.1, keep_next=True)
-    r = p.add_run('▍' + text); set_run_font(r, '微软雅黑', 'Calibri', 10.5, True, cfg['primary'])
+    p = doc.add_paragraph(); para_fmt(p, before=8, after=3, line=1.1, keep_next=True)
+    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.5, True, '111111')
     return p
 
 def add_wb_figure(doc, fig, cap, src):
@@ -171,7 +139,7 @@ def add_wb_figure(doc, fig, cap, src):
     add_para_border(p, BORDER, 4, 4)
     p.add_run().add_picture(path, width=Cm(w_cm), height=Cm(h_cm))
     p = doc.add_paragraph(); para_fmt(p, before=0, after=4, line=1.15, align=WD_ALIGN_PARAGRAPH.CENTER, keep_next=True)
-    r = p.add_run('▲ ' + cap + '　（教材来源：' + src + '）'); set_run_font(r, '宋体', 'Calibri', 7.3, False, MUTED)
+    r = p.add_run(cap + '　（教材来源：' + src + '）'); set_run_font(r, '宋体', 'Calibri', 7.3, False, MUTED)
     return p
 
 def add_wb_question(doc, q, n, subject):
@@ -234,7 +202,7 @@ def add_answer_item(doc, q, n, subject):
 
 def add_answer_module(doc, mod, S, first=False):
     subject = S['subject']; cfg = STYLES[subject]
-    add_h2_plain(doc, f"{subject} · {mod['module']}", color=cfg['primary'], border=cfg['accent'], page_break=True, before=0, after=5, size=15.5)
+    add_h2_plain(doc, f"{subject} · {mod['module']}", color=cfg['primary'], border=cfg['accent'], page_break=not first, before=0, after=5, size=15.5)
     qs = mod['questions']
     choice = '　'.join(f"{i+1}. {qs[i]['answer']}" for i in range(3))
     p = doc.add_paragraph(); para_fmt(p, before=2, after=5, line=1.25, left=0.12, right=0.12)
@@ -247,50 +215,41 @@ def add_answer_module(doc, mod, S, first=False):
 # ---------------- 错题记录 ----------------
 
 def add_record_page(doc):
-    c = STYLES['通用']
-    add_h1(doc, '错题记录与二次巩固', kicker='REVIEW  ·  ERROR LOG', color=c['primary'], kicker_color=c['accent'], page_break=True)
-    add_body_paragraph(doc, '做完一个模块后，先只对答案、不看解析，把错题按“知识性错误、审题性错误、表达性错误、计算性错误”分类，再对照解析和《复习全书》对应实验页完成二次巩固。', size=9.6, after=4, line=1.4)
+    add_h1(doc, '错题记录与二次巩固', color='111111', page_break=True)
+    add_body_paragraph(doc, '错题按“知识性错误、审题性错误、表达性错误、计算性错误”分类，再对照解析和《复习全书》对应实验页完成二次巩固。', size=9.5, after=4, line=1.4)
     rows = [[str(i + 1), '', '', '', '', ''] for i in range(14)]
     add_data_table(doc, ['序号', '题号', '错因分类', '对应复习实验', '关键纠错点（一句话）', '再练日期'], rows, [1.2, 1.8, 2.6, 3.2, 6.2, 2.2],
-                   header_fill='1F2937', body_size=8.4, header_size=8.4, alt_fill='F8FAFC', center_cols=(0, 1, 3, 5), cell_tb=80)
+                   body_size=8.4, header_size=8.4, center_cols=(0, 1, 3, 5), cell_tb=80)
     spacer(doc, 8)
     p = doc.add_paragraph(); para_fmt(p, before=5, after=3, line=1.15)
-    r = p.add_run('二次巩固清单'); set_run_font(r, '微软雅黑', 'Calibri', 11, True, '132238')
-    for t in ['把错题对应的《复习全书》实验页重新看一遍，重点看“操作流程”和“易错·注意”。', '选择错的题，写出每个错误选项错在哪里；填空错的题，把正确答案遮住重写一遍。', '实验探究题失分，重点检查：是否写“等量、相同且适宜、重复、取平均”，是否先写依据再写结论。', '一周后只重做错题，能独立、规范、完整写出答案才算过关。']:
-        add_bullet_para(doc, t, size=9.4, bullet_color=c['accent'], after=2, line=1.35)
+    r = p.add_run('二次巩固要点'); set_run_font(r, '微软雅黑', 'Calibri', 11, True, '111111')
+    for t in ['重看错题对应的《复习全书》实验页，重点看“操作流程”和“易错·注意”。', '选择题写出每个错误选项错在哪里；填空与简答题遮住答案重写一遍。', '实验探究题检查是否写出“等量、相同且适宜、重复、取平均”，是否先依据后结论。', '一周后只重做错题，能独立、规范、完整写出答案再算过关。']:
+        add_bullet_para(doc, t, size=9.3, bullet='·', bullet_color='111111', after=2, line=1.35)
 
 # ---------------- 主流程 ----------------
 
 def add_subject_intro(doc, S):
     cfg = STYLES[S['subject']]
-    add_h1(doc, S['title'], kicker=S['kicker'], color=cfg['primary'], kicker_color=cfg['accent'], page_break=True)
-    p = doc.add_paragraph(); para_fmt(p, before=4, after=8, line=1.42, left=0.15, right=0.15)
-    shade_paragraph(p, cfg['light']); add_left_border(p, cfg['primary'], 20, 7)
-    add_rich(p, S['lead'], size=10.0, color='334155', bold_color='132238')
-    # 模块题量导航
+    add_h1(doc, S['title'], color='111111', page_break=True)
+    p = doc.add_paragraph(); para_fmt(p, before=4, after=6, line=1.42, left=0.0, right=0.0)
+    add_rich(p, S['lead'], size=9.9, color='111111', bold_color='111111')
     rows = []
     for m in S['modules']:
-        types = {}
-        for q in m['questions']: types[q['type']] = types.get(q['type'], 0) + 1
-        rows.append([m['module'], '8', '3', '3', '2', ' / '.join(q.get('exp', '') for q in m['questions'][:3]) + ' 等'])
+        exps = '、'.join(q.get('exp', '') for q in m['questions'][:3])
+        rows.append([m['module'], '8', '3', '3', '2', exps + ' 等'])
     add_data_table(doc, ['训练模块', '题量', '选择', '填空简答', '探究综合', '代表对应实验'], rows, [5.6, 1.4, 1.4, 1.8, 1.8, 5.2],
-                   header_fill=cfg['primary'], body_size=8.6, header_size=8.6, alt_fill=cfg['pale'], center_cols=(1, 2, 3, 4))
-    p = doc.add_paragraph(); para_fmt(p, before=6, after=0, line=1.3)
-    add_rich(p, '**使用提示：**先独立完成一个模块的 8 道题，再翻到书末核对答案；错题不要只抄答案，回到《复习全书》对应实验页，把装置、步骤、现象与误差重新过一遍。', size=8.8, color=MUTED, bold_color=cfg['primary'])
+                   body_size=8.6, header_size=8.6, center_cols=(1, 2, 3, 4))
 
 def add_answers(doc):
     c = STYLES['通用']
-    add_h1(doc, '参考答案与解析', kicker='ANSWER KEY  ·  全解全析', color=c['primary'], kicker_color=c['accent'], page_break=True)
-    p = doc.add_paragraph(); para_fmt(p, before=4, after=8, line=1.42, left=0.15, right=0.15)
-    shade_paragraph(p, c['light']); add_left_border(p, c['accent'], 20, 7)
-    add_rich(p, '答案按“物理—化学—生物学”顺序分学科、分模块编排。每个模块先给出选择题答案速查，再逐题给出答案与解析；解析中的化学方程式与物理公式均以标准公式格式呈现。', size=9.8, color='334155', bold_color='132238')
-    # 使用说明
-    add_h2_plain(doc, '答案使用说明', color=c['primary'], border=c['accent'], before=4, after=4, size=13.5)
-    for t in ['选择题做完后先只核对答案，错题在题号旁做记号，不急着看解析；先自己重新判断，再对照解析找错因。', '填空与简答题要注意“规范表述”：化学用语、离子方程式、物理公式与单位、生物学术语都要写完整。', '实验探究题若思路正确但表达失分，重点对照解析中的逻辑顺序与关键词，而不是只抄最终答案。']:
-        add_bullet_para(doc, t, size=9.4, bullet_color=c['accent'], after=2, line=1.35)
+    add_h1(doc, '参考答案与解析', color='111111', page_break=True)
+    p = doc.add_paragraph(); para_fmt(p, before=2, after=4, line=1.4)
+    add_rich(p, '答案按“物理—化学—生物学”顺序分学科、分模块编排：每个模块先给出选择题答案速查，再逐题给出答案与解析。', size=9.4, color='222222')
+    first_ans = True
     for S in WORKBOOKS:
         for mod in S['modules']:
-            add_answer_module(doc, mod, S)
+            add_answer_module(doc, mod, S, first=first_ans)
+            first_ans = False
 
 def main():
     doc = Document()

@@ -50,13 +50,13 @@ def main():
                 if lvl is None:
                     lvl = 3
                 if lvl == 1:
-                    size, bold, color, before, after, left = 10.8, True, '132238', 6, 1.5, 0
+                    size, bold, color, before, after, left = 10.8, True, '111111', 5, 1.0, 0
                     east = '微软雅黑'
                 elif lvl == 2:
-                    size, bold, color, before, after, left = 9.6, True, '1F4E79', 3.5, 0.5, 12
+                    size, bold, color, before, after, left = 9.6, True, '222222', 2.5, 0.5, 12
                     east = '微软雅黑'
                 else:
-                    size, bold, color, before, after, left = 8.8, False, '334155', 0, 0, 30
+                    size, bold, color, before, after, left = 8.8, False, '333333', 0, 0, 30
                     east = '宋体'
                 rng = p.Range
                 rng.Font.Name = 'Calibri'
