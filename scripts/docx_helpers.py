@@ -44,7 +44,7 @@ def set_run_font(run, east='宋体', ascii_f='Calibri', size=10.5, bold=None, it
     if italic is not None:
         run.italic = italic
     if color:
-        run.font.color.rgb = rgb(mono_color(color))
+        run.font.color.rgb = rgb(color)
     rPr = run._element.get_or_add_rPr()
     rFonts = rPr.find(qn('w:rFonts'))
     if rFonts is None:
@@ -63,7 +63,7 @@ def _inject_omml_rpr(root, size, color=None, east='宋体'):
         rFonts.set(qn('w:eastAsia'), east); rFonts.set(qn('w:cs'), 'Cambria Math')
         w_rPr.append(rFonts)
         if color:
-            c = OxmlElement('w:color'); c.set(qn('w:val'), mono_color(color)); w_rPr.append(c)
+            c = OxmlElement('w:color'); c.set(qn('w:val'), color.lstrip('#')); w_rPr.append(c)
         szEl = OxmlElement('w:sz'); szEl.set(qn('w:val'), sz); w_rPr.append(szEl)
         szCs = OxmlElement('w:szCs'); szCs.set(qn('w:val'), sz); w_rPr.append(szCs)
         m_rPr = r.find(qn('m:rPr'))
@@ -129,7 +129,6 @@ def para_fmt(p, before=0, after=0, line=1.18, align=None, keep_next=False, keep_
     return p
 
 def add_bottom_border(paragraph, color='D9DEE5', sz=6, space=2):
-    color = 'B3B3B3'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = pPr.find(qn('w:pBdr'))
     if pBdr is None:
@@ -140,7 +139,6 @@ def add_bottom_border(paragraph, color='D9DEE5', sz=6, space=2):
     pBdr.append(bottom)
 
 def add_top_border(paragraph, color='D9DEE5', sz=6, space=2):
-    color = 'B3B3B3'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = pPr.find(qn('w:pBdr'))
     if pBdr is None:
@@ -155,7 +153,6 @@ def add_left_border(paragraph, color='1F4E79', sz=18, space=6):
     return paragraph
 
 def add_para_border(paragraph, color='D9DEE5', sz=4, space=4):
-    color = 'BFBFBF'
     pPr = paragraph._p.get_or_add_pPr()
     pBdr = OxmlElement('w:pBdr')
     for side in ('top', 'left', 'bottom', 'right'):
@@ -235,7 +232,6 @@ def set_table_cell_margins(table, top=40, bottom=40, left=80, right=80):
         el.set(qn('w:w'), str(v)); el.set(qn('w:type'), 'dxa')
 
 def set_cell_borders(cell, color='D9DEE5', sz=4, sides=('top', 'left', 'bottom', 'right')):
-    color = 'BFBFBF'
     tcPr = cell._tc.get_or_add_tcPr()
     tcB = tcPr.find(qn('w:tcBorders'))
     if tcB is None:
@@ -248,7 +244,6 @@ def set_cell_borders(cell, color='D9DEE5', sz=4, sides=('top', 'left', 'bottom',
         el.set(qn('w:space'), '0'); el.set(qn('w:color'), color)
 
 def set_table_borders(table, color='D9DEE5', sz=4, inside=True):
-    color = 'BFBFBF'
     tblPr = table._tbl.tblPr
     borders = tblPr.find(qn('w:tblBorders'))
     if borders is None:

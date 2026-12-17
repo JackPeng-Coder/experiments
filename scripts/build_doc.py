@@ -23,10 +23,10 @@ OUT_DOCX = '高中理化生实验复习全书.docx'
 FIG_DIR = 'assets/figs'
 
 STYLES = {
-    '物理': {'primary': '111111', 'accent': '444444', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'BFBFBF'},
-    '化学': {'primary': '111111', 'accent': '444444', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'BFBFBF'},
-    '生物学': {'primary': '111111', 'accent': '444444', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'BFBFBF'},
-    '通用': {'primary': '111111', 'accent': '444444', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'BFBFBF'},
+    '物理': {'primary': '1F4E79', 'accent': '2E75B6', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'BDD7EE'},
+    '化学': {'primary': 'B45309', 'accent': 'C55A11', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'F4B183'},
+    '生物学': {'primary': '2F6B3F', 'accent': '4C8C4A', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'C6E0B4'},
+    '通用': {'primary': '1F2937', 'accent': '475569', 'light': 'FFFFFF', 'pale': 'FFFFFF', 'mid': 'CBD5E1'},
 }
 INK = '111111'; MUTED = '555555'; BORDER = 'BFBFBF'; WARM = 'FFFFFF'; WARM_BORDER = 'BFBFBF'
 
@@ -100,7 +100,7 @@ def set_style_font(style, east='宋体', ascii_f='Calibri', size=10.5, bold=Fals
     style.font.name = ascii_f
     style.font.size = Pt(size)
     style.font.bold = bold
-    style.font.color.rgb = rgb(mono_color(color))
+    style.font.color.rgb = rgb(color)
     rPr = style.element.get_or_add_rPr()
     rFonts = rPr.find(qn('w:rFonts'))
     if rFonts is None:
@@ -180,7 +180,8 @@ def add_cover(doc):
     p = doc.add_paragraph(); para_fmt(p, before=0, after=6, line=1.05)
     r = p.add_run('高中理科实验全解'); set_run_font(r, '微软雅黑', 'Calibri', 34, True, '111111')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=2, line=1.15)
-    r = p.add_run('物理 · 化学 · 生物'); set_run_font(r, '微软雅黑', 'Calibri', 20, False, '111111')
+    for txt, col in [('物理', STYLES['物理']['primary']), (' · ', '555555'), ('化学', STYLES['化学']['primary']), (' · ', '555555'), ('生物', STYLES['生物学']['primary'])]:
+        r = p.add_run(txt); set_run_font(r, '微软雅黑', 'Calibri', 20, True if txt.strip() != '·' else False, col)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=14, line=1.15)
     r = p.add_run('高考实验复习全书'); set_run_font(r, '微软雅黑', 'Calibri', 14, False, '333333')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=16, line=1.0); add_bottom_border(p, '111111', 8, 1)
@@ -191,7 +192,10 @@ def add_cover(doc):
         ['化学', '5册', '34个核心实验', '元素化合物、反应原理、物质结构、有机化学'],
         ['生物学', '5册', '27个核心实验', '分子与细胞、遗传进化、稳态调节、生态、生物技术'],
     ]
-    add_data_table(doc, ['学科', '教材', '核心实验', '主要内容'], rows, [2.0, 1.6, 3.2, 10.0], body_size=9.0, header_size=9.0, first_col_bold=True, center_cols=(0, 1, 2), cell_tb=60, body_line=1.3)
+    tb = add_data_table(doc, ['学科', '教材', '核心实验', '主要内容'], rows, [2.0, 1.6, 3.2, 10.0], header_fill='1F2937', body_size=9.0, header_size=9.0, first_col_bold=True, center_cols=(0, 1, 2), cell_tb=60, body_line=1.3)
+    for i, subj in enumerate(['物理', '化学', '生物学']):
+        for rr in tb.rows[i + 1].cells[0].paragraphs[0].runs:
+            rr.font.color.rgb = rgb(STYLES[subj]['primary'])
     spacer(doc, 26)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=0, line=1.4)
     r = p.add_run('所有插图均直接截取自教材  ·  不含例题与习题  ·  2026 高考复习版'); set_run_font(r, '宋体', 'Calibri', 8.5, False, MUTED)
@@ -277,17 +281,18 @@ def add_front_matter(doc):
 
 # ---------------- 表格 ----------------
 
-def add_data_table(doc, headers, rows, widths, header_fill='FFFFFF', header_color='111111', body_size=8.5, header_size=8.6,
+def add_data_table(doc, headers, rows, widths, header_fill='111111', header_color=None, body_size=8.5, header_size=8.6,
                    alt_fill='F8FAFC', border_color=BORDER, first_col_bold=False, center_cols=(), bold_color='132238', body_line=1.2,
                    cell_tb=55):
+    hcolor = header_color or (header_fill if header_fill.upper() not in ('FFFFFF', 'F8FAFC', 'F1F5F9') else '111111')
     t = doc.add_table(rows=1, cols=len(headers))
     set_table_fixed(t, widths); set_table_borders(t, border_color, 4, True); set_table_cell_margins(t, cell_tb, cell_tb, 85, 85)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     hdr = t.rows[0]; set_repeat_header(hdr); set_row_cant_split(hdr)
     for i, (c, h) in enumerate(zip(hdr.cells, headers)):
-        set_cell_shading(c, 'FFFFFF'); set_vertical_center(c); set_cell_borders(c, '808080', 6, ('bottom',))
+        set_cell_shading(c, 'FFFFFF'); set_vertical_center(c); set_cell_borders(c, hcolor, 6, ('bottom',))
         p = c.paragraphs[0]; para_fmt(p, 1, 1, 1.1, align=(WD_ALIGN_PARAGRAPH.CENTER if i in center_cols or i == 0 else None))
-        r = p.add_run(h); set_run_font(r, '微软雅黑', 'Calibri', header_size, True, '111111')
+        r = p.add_run(h); set_run_font(r, '微软雅黑', 'Calibri', header_size, True, hcolor)
     for ri, row in enumerate(rows):
         r = t.add_row(); set_row_cant_split(r)
         for ci, (c, val) in enumerate(zip(r.cells, row)):
@@ -316,8 +321,8 @@ def add_general(doc):
 
 def add_h1(doc, text, kicker=None, color='111111', kicker_color=None, page_break=True, sub=None):
     p = doc.add_paragraph(style='Heading 1'); para_fmt(p, before=0, after=6, line=1.1, keep_next=True, page_break=page_break)
-    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 22, True, '111111')
-    add_bottom_border(p, '111111', 8, 5)
+    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 22, True, color)
+    add_bottom_border(p, color, 8, 5)
     if sub:
         sp = doc.add_paragraph(); para_fmt(sp, before=2, after=4, line=1.2, keep_next=True)
         r = sp.add_run(sub); set_run_font(r, '宋体', 'Calibri', 9.2, False, MUTED)
@@ -336,8 +341,8 @@ def add_subject_intro(doc, S):
     cfg = STYLES[S['subject']]
     add_h1(doc, S['title'], color=cfg['primary'], page_break=True)
     p = doc.add_paragraph(); para_fmt(p, before=4, after=6, line=1.45, left=0.0, right=0.0)
-    add_rich(p, S['lead'], size=10.0, color='111111', bold_color='111111')
-    add_h2_plain(doc, '本学科实验复习主线', color='111111', border=None, before=8, after=3, size=12.5)
+    add_rich(p, S['lead'], size=10.0, color='111111', bold_color=cfg['primary'])
+    add_h2_plain(doc, '本学科实验复习主线', color=cfg['primary'], border=cfg['accent'], before=8, after=3, size=12.5)
     lines = {
         '物理': [
             '**力学实验是基础：**打点计时器、纸带、图像、控制变量、逐差法。',
@@ -359,26 +364,26 @@ def add_subject_intro(doc, S):
         ],
     }[S['subject']]
     for line in lines:
-        add_bullet_para(doc, line, size=9.8, bullet='·', bullet_color='111111', after=2.5, line=1.36)
+        add_bullet_para(doc, line, size=9.8, bullet='·', bullet_color=cfg['accent'], after=2.5, line=1.36, bold_color=cfg['primary'])
 
 def add_experiment(doc, exp, subject):
-    cfg = STYLES[subject]
+    cfg = STYLES[subject]; primary = cfg['primary']; accent = cfg['accent']
     labels = {
         '物理': ('实验原理', '器材与装置'),
         '化学': ('实验原理', '试剂与装置'),
         '生物学': ('实验原理', '材料与试剂'),
     }[subject]
-    # 标题
+    # 标题：编号用强调色，标题用主题色，细主题色底线
     p = doc.add_paragraph(style='Heading 3'); para_fmt(p, before=0, after=4, line=1.1, keep_next=True, page_break=True)
-    r = p.add_run(exp['id'] + '　'); set_run_font(r, '微软雅黑', 'Calibri', 12.5, True, '555555')
-    r = p.add_run(exp['title']); set_run_font(r, '微软雅黑', 'Calibri', 15.5, True, '111111')
-    add_bottom_border(p, '111111', 8, 4)
-    # 元信息条（白底，仅细线；不含高考指数等附加信息）
+    r = p.add_run(exp['id'] + '　'); set_run_font(r, '微软雅黑', 'Calibri', 12.5, True, accent)
+    r = p.add_run(exp['title']); set_run_font(r, '微软雅黑', 'Calibri', 15.5, True, primary)
+    add_bottom_border(p, primary, 8, 4)
+    # 元信息条（白底、细主题色上下线）
     t = doc.add_table(rows=1, cols=3); set_table_fixed(t, [5.9, 4.1, 7.2]); set_table_cell_margins(t, 40, 40, 80, 70)
     clear_table_borders(t); set_row_cant_split(t.rows[0])
     metavals = [('教材位置', f"{exp['book']}　{exp['loc']}"), ('实验类型', exp['kind']), ('核心方法', exp['method'])]
     for i, (lab, val) in enumerate(metavals):
-        c = t.cell(0, i); set_cell_shading(c, 'FFFFFF'); set_cell_borders(c, 'BFBFBF', 4, ('top', 'bottom'))
+        c = t.cell(0, i); set_cell_shading(c, 'FFFFFF'); set_cell_borders(c, accent, 4, ('top', 'bottom'))
         p = c.paragraphs[0]; para_fmt(p, 0, 0, 1.0)
         r = p.add_run(lab); set_run_font(r, '微软雅黑', 'Calibri', 6.8, False, '666666')
         p = c.add_paragraph(); para_fmt(p, 0, 0, 1.05)
@@ -409,21 +414,21 @@ def add_experiment(doc, exp, subject):
         body_cell = bt.cell(0, 0)
     add_label_cell(body_cell, labels[0], cfg, first=True)
     for b in exp['principle']:
-        add_bullet_para(body_cell, b, size=9.45, bullet='·', bullet_color='111111', left=0.38, after=1.2, line=1.25)
+        add_bullet_para(body_cell, b, size=9.45, bullet='·', bullet_color=accent, left=0.38, after=1.2, line=1.25, bold_color=primary)
     add_label_cell(body_cell, labels[1], cfg, first=False, before=4)
     for b in exp['apparatus']:
-        add_bullet_para(body_cell, b, size=9.15, color='222222', bullet='·', bullet_color='111111', left=0.38, after=0.8, line=1.22)
+        add_bullet_para(body_cell, b, size=9.15, color='222222', bullet='·', bullet_color=accent, left=0.38, after=0.8, line=1.22)
     # 操作流程
     add_label_doc(doc, '操作流程', cfg, before=6)
     for i, st in enumerate(exp['steps']):
         p = doc.add_paragraph(); para_fmt(p, before=0, after=1.2, line=1.24, left=0.62, first=-0.62)
-        r = p.add_run('①②③④⑤⑥⑦⑧⑨⑩'[i] + ' '); set_run_font(r, '宋体', 'Calibri', 9.5, True, '111111')
-        add_rich(p, st, size=9.4, color='111111', bold_color='111111')
+        r = p.add_run('①②③④⑤⑥⑦⑧⑨⑩'[i] + ' '); set_run_font(r, '宋体', 'Calibri', 9.5, True, accent)
+        add_rich(p, st, size=9.4, color='111111', bold_color=primary)
     # 现象结论
     add_label_doc(doc, '现象·数据·结论', cfg, before=5)
     for b in exp['results']:
-        add_bullet_para(doc, b, size=9.4, bullet='·', bullet_color='111111', left=0.42, after=1.1, line=1.24, bold_color='111111')
-    # 底部提示框：白底、细灰线
+        add_bullet_para(doc, b, size=9.4, bullet='·', bullet_color=accent, left=0.42, after=1.1, line=1.24, bold_color=primary)
+    # 底部提示框：白底、细线（易错灰色，延伸主题浅线/主题标签）
     spacer(doc, 3)
     has_notes = bool(exp.get('notes')); has_exam = bool(exp.get('exam'))
     cols = (1 if has_notes else 0) + (1 if has_exam else 0)
@@ -436,14 +441,14 @@ def add_experiment(doc, exp, subject):
         p = c.paragraphs[0]; para_fmt(p, 0, 2, 1.1)
         r = p.add_run('易错·注意'); set_run_font(r, '微软雅黑', 'Calibri', 8.8, True, '111111')
         for b in exp['notes']:
-            add_bullet_para(c, b, size=8.25, color='222222', bullet='·', bullet_color='111111', left=0.34, after=1.0, line=1.2, bold_color='111111')
+            add_bullet_para(c, b, size=8.25, color='222222', bullet='·', bullet_color='777777', left=0.34, after=1.0, line=1.2, bold_color='111111')
     if has_exam:
         c = bt2.cell(0, idx)
-        set_cell_shading(c, 'FFFFFF'); set_cell_borders(c, 'BFBFBF', 4, ('top', 'left', 'bottom', 'right'))
+        set_cell_shading(c, 'FFFFFF'); set_cell_borders(c, accent, 4, ('top', 'left', 'bottom', 'right'))
         p = c.paragraphs[0]; para_fmt(p, 0, 2, 1.1)
-        r = p.add_run('高考延伸'); set_run_font(r, '微软雅黑', 'Calibri', 8.8, True, '111111')
+        r = p.add_run('高考延伸'); set_run_font(r, '微软雅黑', 'Calibri', 8.8, True, primary)
         for b in exp['exam']:
-            add_bullet_para(c, b, size=8.25, color='222222', bullet='·', bullet_color='111111', left=0.34, after=1.0, line=1.2, bold_color='111111')
+            add_bullet_para(c, b, size=8.25, color='222222', bullet='·', bullet_color=accent, left=0.34, after=1.0, line=1.2, bold_color=primary)
 
 def add_label_cell(cell, text, cfg, first=False, before=0):
     if first and cell.paragraphs and not cell.paragraphs[0].text and len(cell.paragraphs[0].runs) == 0:
@@ -451,48 +456,48 @@ def add_label_cell(cell, text, cfg, first=False, before=0):
     else:
         p = cell.add_paragraph()
     para_fmt(p, before=before, after=2, line=1.1, keep_next=True)
-    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.2, True, '111111')
+    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.2, True, cfg['primary'])
     return p
 
 def add_label_doc(doc, text, cfg, before=5):
     p = doc.add_paragraph(); para_fmt(p, before=before, after=2, line=1.1, keep_next=True)
-    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.2, True, '111111')
+    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.2, True, cfg['primary'])
     return p
 
 def add_quick_section(doc, title, subtitle, items, subject, page_break=True):
     cfg = STYLES[subject]
     p = doc.add_paragraph(style='Heading 3'); para_fmt(p, before=0, after=4, line=1.1, keep_next=True, page_break=page_break)
-    r = p.add_run(title); set_run_font(r, '微软雅黑', 'Calibri', 14.8, True, '111111')
-    add_bottom_border(p, '808080', 8, 4)
+    r = p.add_run(title); set_run_font(r, '微软雅黑', 'Calibri', 14.8, True, cfg['primary'])
+    add_bottom_border(p, cfg['accent'], 8, 4)
     if subtitle:
         sp = doc.add_paragraph(); para_fmt(sp, before=2, after=5, line=1.35)
         add_rich(sp, subtitle, size=8.8, color=MUTED)
     add_data_table(doc, ['实验 / 栏目', '操作与现象', '结论 / 方法', '高考提示'], items, [3.2, 5.6, 4.6, 3.8],
-                   body_size=8.15, header_size=8.4, first_col_bold=True, bold_color='111111', body_line=1.2)
+                   header_fill=cfg['primary'], body_size=8.15, header_size=8.4, first_col_bold=True, bold_color=cfg['primary'], body_line=1.2)
 
 def add_practice_section(doc, rows, subject='生物学', page_break=True):
     cfg = STYLES[subject]
     p = doc.add_paragraph(style='Heading 3'); para_fmt(p, before=0, after=4, line=1.1, keep_next=True, page_break=page_break)
-    r = p.add_run('模型·调查·实践类实验精要'); set_run_font(r, '微软雅黑', 'Calibri', 14.8, True, '111111')
-    add_bottom_border(p, '808080', 8, 4)
+    r = p.add_run('模型·调查·实践类实验精要'); set_run_font(r, '微软雅黑', 'Calibri', 14.8, True, cfg['primary'])
+    add_bottom_border(p, cfg['accent'], 8, 4)
     sp = doc.add_paragraph(); para_fmt(sp, before=2, after=5, line=1.35)
     add_rich(sp, '以下为本册“探究·实践”中的模型建构、调查与实践类活动。', size=8.8, color=MUTED)
     headers = ['编号 / 名称', '教材位置', '目的与方法', '结果与要点', '高考提示']
     body = [[f"{r[0]}\n{r[1]}", r[2], r[3].replace('目的：', '').replace('方法：', '\n方法：'), r[4].replace('结果：', '').replace('要点：', '\n要点：'), r[5]] for r in rows]
-    t = add_data_table(doc, headers, body, [3.0, 2.5, 5.0, 4.5, 2.2], body_size=8.05, header_size=8.4,
-                       first_col_bold=True, bold_color='111111', body_line=1.2)
+    t = add_data_table(doc, headers, body, [3.0, 2.5, 5.0, 4.5, 2.2], header_fill=cfg['primary'], body_size=8.05, header_size=8.4,
+                       first_col_bold=True, bold_color=cfg['primary'], body_line=1.2)
     return t
 
 def add_module(doc, mod, S):
     subject = S['subject']; cfg = STYLES[subject]
-    add_h2_plain(doc, f"{mod['module_no']}　{mod['module']}", color='111111', border=None, page_break=True, before=0, after=5, size=17.0)
+    add_h2_plain(doc, f"{mod['module_no']}　{mod['module']}", color=cfg['primary'], border=cfg['accent'], page_break=True, before=0, after=5, size=17.0)
     p = doc.add_paragraph(); para_fmt(p, before=2, after=6, line=1.42, left=0.0, right=0.0)
-    add_rich(p, mod['intro'], size=9.7, color='111111', bold_color='111111')
+    add_rich(p, mod['intro'], size=9.7, color='111111', bold_color=cfg['primary'])
     p = doc.add_paragraph(); para_fmt(p, before=2, after=4, line=1.1, keep_next=True)
-    r = p.add_run('本册核心实验一览'); set_run_font(r, '微软雅黑', 'Calibri', 11.0, True, '111111')
+    r = p.add_run('本册核心实验一览'); set_run_font(r, '微软雅黑', 'Calibri', 11.0, True, cfg['primary'])
     rows = [[e['id'], e['title'], e['kind'], e['method']] for e in mod['exps']]
     add_data_table(doc, ['编号', '实验名称', '类型 / 栏目', '核心方法'], rows, [1.9, 6.8, 3.5, 5.0],
-                   body_size=8.5, header_size=8.5, first_col_bold=True, bold_color='111111')
+                   header_fill=cfg['primary'], body_size=8.5, header_size=8.5, first_col_bold=True, bold_color=cfg['primary'])
     for e in mod['exps']:
         add_experiment(doc, e, subject)
     pra = mod.get('practice') or []

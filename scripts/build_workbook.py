@@ -60,7 +60,8 @@ def add_cover(doc):
     p = doc.add_paragraph(); para_fmt(p, before=0, after=6, line=1.05)
     r = p.add_run('高中理化生实验配套习题册'); set_run_font(r, '微软雅黑', 'Calibri', 32, True, '111111')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=2, line=1.15)
-    r = p.add_run('物理 · 化学 · 生物'); set_run_font(r, '微软雅黑', 'Calibri', 20, False, '111111')
+    for txt, col in [('物理', STYLES['物理']['primary']), (' · ', '555555'), ('化学', STYLES['化学']['primary']), (' · ', '555555'), ('生物', STYLES['生物学']['primary'])]:
+        r = p.add_run(txt); set_run_font(r, '微软雅黑', 'Calibri', 20, True if txt.strip() != '·' else False, col)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=14, line=1.15)
     r = p.add_run('同步训练 · 实验探究 · 高考提升'); set_run_font(r, '微软雅黑', 'Calibri', 14, False, '333333')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=16, line=1.0); add_bottom_border(p, '111111', 8, 1)
@@ -71,7 +72,10 @@ def add_cover(doc):
         ['化学', '5个模块', '40道', '选择题15 · 填空简答15 · 探究综合10'],
         ['生物学', '5个模块', '40道', '选择题15 · 填空简答15 · 探究综合10'],
     ]
-    add_data_table(doc, ['学科', '模块', '题量', '题型分布'], rows, [2.0, 2.2, 1.8, 9.8], body_size=9.0, header_size=9.0, first_col_bold=True, center_cols=(0, 1, 2), cell_tb=60, body_line=1.3)
+    tb = add_data_table(doc, ['学科', '模块', '题量', '题型分布'], rows, [2.0, 2.2, 1.8, 9.8], header_fill='1F2937', body_size=9.0, header_size=9.0, first_col_bold=True, center_cols=(0, 1, 2), cell_tb=60, body_line=1.3)
+    for i, subj in enumerate(['物理', '化学', '生物学']):
+        for rr in tb.rows[i + 1].cells[0].paragraphs[0].runs:
+            rr.font.color.rgb = rgb(STYLES[subj]['primary'])
     spacer(doc, 26)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=0, line=1.4)
     r = p.add_run('所有实验配图均取自教材  ·  题题标注对应复习实验  ·  2026 高考复习版'); set_run_font(r, '宋体', 'Calibri', 8.5, False, MUTED)
@@ -120,8 +124,9 @@ def add_front_matter(doc):
 # ---------------- 题目 ----------------
 
 def add_type_label(doc, text, subject):
+    cfg = STYLES[subject]
     p = doc.add_paragraph(); para_fmt(p, before=8, after=3, line=1.1, keep_next=True)
-    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.5, True, '111111')
+    r = p.add_run(text); set_run_font(r, '微软雅黑', 'Calibri', 10.5, True, cfg['primary'])
     return p
 
 def add_wb_figure(doc, fig, cap, src):
@@ -208,18 +213,18 @@ def add_answer_module(doc, mod, S, first=False):
     p = doc.add_paragraph(); para_fmt(p, before=2, after=5, line=1.25, left=0.12, right=0.12)
     shade_paragraph(p, cfg['light']); add_left_border(p, cfg['primary'], 18, 6)
     r = p.add_run('选择题答案速查：'); set_run_font(r, '微软雅黑', 'Calibri', 9.2, True, cfg['primary'])
-    r = p.add_run(choice); set_run_font(r, 'Calibri', 'Calibri', 9.4, True, '132238')
+    r = p.add_run(choice); set_run_font(r, 'Calibri', 'Calibri', 9.4, True, '111111')
     for i, q in enumerate(qs):
         add_answer_item(doc, q, i + 1, subject)
 
 # ---------------- 错题记录 ----------------
 
 def add_record_page(doc):
-    add_h1(doc, '错题记录与二次巩固', color='111111', page_break=True)
+    add_h1(doc, '错题记录与二次巩固', color='1F2937', page_break=True)
     add_body_paragraph(doc, '错题按“知识性错误、审题性错误、表达性错误、计算性错误”分类，再对照解析和《复习全书》对应实验页完成二次巩固。', size=9.5, after=4, line=1.4)
     rows = [[str(i + 1), '', '', '', '', ''] for i in range(14)]
     add_data_table(doc, ['序号', '题号', '错因分类', '对应复习实验', '关键纠错点（一句话）', '再练日期'], rows, [1.2, 1.8, 2.6, 3.2, 6.2, 2.2],
-                   body_size=8.4, header_size=8.4, center_cols=(0, 1, 3, 5), cell_tb=80)
+                   header_fill='1F2937', body_size=8.4, header_size=8.4, center_cols=(0, 1, 3, 5), cell_tb=80)
     spacer(doc, 8)
     p = doc.add_paragraph(); para_fmt(p, before=5, after=3, line=1.15)
     r = p.add_run('二次巩固要点'); set_run_font(r, '微软雅黑', 'Calibri', 11, True, '111111')
@@ -230,19 +235,19 @@ def add_record_page(doc):
 
 def add_subject_intro(doc, S):
     cfg = STYLES[S['subject']]
-    add_h1(doc, S['title'], color='111111', page_break=True)
+    add_h1(doc, S['title'], color=cfg['primary'], page_break=True)
     p = doc.add_paragraph(); para_fmt(p, before=4, after=6, line=1.42, left=0.0, right=0.0)
-    add_rich(p, S['lead'], size=9.9, color='111111', bold_color='111111')
+    add_rich(p, S['lead'], size=9.9, color='111111', bold_color=cfg['primary'])
     rows = []
     for m in S['modules']:
         exps = '、'.join(q.get('exp', '') for q in m['questions'][:3])
         rows.append([m['module'], '8', '3', '3', '2', exps + ' 等'])
     add_data_table(doc, ['训练模块', '题量', '选择', '填空简答', '探究综合', '代表对应实验'], rows, [5.6, 1.4, 1.4, 1.8, 1.8, 5.2],
-                   body_size=8.6, header_size=8.6, center_cols=(1, 2, 3, 4))
+                   header_fill=cfg['primary'], body_size=8.6, header_size=8.6, center_cols=(1, 2, 3, 4))
 
 def add_answers(doc):
     c = STYLES['通用']
-    add_h1(doc, '参考答案与解析', color='111111', page_break=True)
+    add_h1(doc, '参考答案与解析', color='1F2937', page_break=True)
     p = doc.add_paragraph(); para_fmt(p, before=2, after=4, line=1.4)
     add_rich(p, '答案按“物理—化学—生物学”顺序分学科、分模块编排：每个模块先给出选择题答案速查，再逐题给出答案与解析。', size=9.4, color='222222')
     first_ans = True
