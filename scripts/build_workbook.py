@@ -19,6 +19,14 @@ from build_doc import (spacer, add_custom_title, add_body_paragraph, add_bullet_
 from workbook_physics import WORKBOOK_PHYSICS
 from workbook_chemistry import WORKBOOK_CHEMISTRY
 from workbook_biology import WORKBOOK_BIOLOGY
+from gaokao_physics import WORKBOOK_KNOWLEDGE as _WK_P
+from gaokao_chemistry import WORKBOOK_KNOWLEDGE as _WK_C
+from gaokao_biology import WORKBOOK_KNOWLEDGE as _WK_B
+
+WORKBOOK_KNOWLEDGE = {}
+for _d in (_WK_P, _WK_C, _WK_B):
+    for _subj, _mods in _d.items():
+        WORKBOOK_KNOWLEDGE.setdefault(_subj, {}).update(_mods)
 
 OUT_DOCX = '高中理化生实验配套习题册.docx'
 FIG_DIR = 'assets/figs'
@@ -66,7 +74,7 @@ def add_cover(doc):
     r = p.add_run('同步训练 · 实验探究 · 高考提升'); set_run_font(r, '微软雅黑', 'Calibri', 14, False, '333333')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=16, line=1.0); add_bottom_border(p, '111111', 8, 1)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=12, line=1.55, right=0.5)
-    add_rich(p, '配套《高中理科实验全解》使用。按16个教材模块编排128道实验题，每模块8题：选择题3道、填空与简答3道、实验探究或综合应用2道；每题标注对应复习实验，参考答案与解析独立成篇。', size=11, color='222222')
+    add_rich(p, '配套《高中理科实验全解》使用。按16个教材模块编排128道实验题，每模块8题：选择题3道、填空与简答3道、实验探究或综合应用2道；每模块前设“高考相关知识回顾”，每题标注对应复习实验，参考答案与解析独立成篇。', size=11, color='222222')
     rows = [
         ['物理', '6个模块', '48道', '选择题18 · 填空简答18 · 探究综合12'],
         ['化学', '5个模块', '40道', '选择题15 · 填空简答15 · 探究综合10'],
@@ -88,11 +96,11 @@ def add_front_matter(doc):
     add_wb_header_footer(sec)
     set_section_page_number(sec, 'lowerRoman', 1)
     add_custom_title(doc, '编写说明与使用指南', '132238', 22.5, 0, 6)
-    add_body_paragraph(doc, '这本习题册是《高中理科实验全解》的配套训练用书。它不重复罗列知识点，而是把复习书中的 85 个核心实验转化为 128 道可练、可测、可反思的题目，帮助你在“做题—对照—回扣教材”中把实验真正掌握。', size=10.0, after=4, line=1.45)
+    add_body_paragraph(doc, '这本习题册是《高中理科实验全解》的配套训练用书。每个模块先以“高考相关知识回顾”梳理本模块核心概念、公式、方法与易错点，再以 128 道可练、可测、可反思的题目落实复习书中的 85 个核心实验，帮助你在“回顾知识—做题—对照解析—回扣教材”中把实验真正掌握。', size=10.0, after=4, line=1.45)
     for label, text in [
-        ('**编排结构**', '按物理 6 册、化学 5 册、生物学 5 册编排，共 16 个模块，每模块 8 题：选择题 3 道、填空与简答 3 道、实验探究或综合应用 2 道。每题均标注“对应复习”实验编号，可与《复习全书》同步使用。'),
+        ('**编排结构**', '按物理 6 册、化学 5 册、生物学 5 册编排，共 16 个模块，每模块 8 题：选择题 3 道、填空与简答 3 道、实验探究或综合应用 2 道。每个模块前设“高考相关知识回顾”，每题均标注“对应复习”实验编号，可与《复习全书》同步使用。'),
         ('**答案设置**', '参考答案与解析集中放在全书最后，独立成篇：每模块先给出选择题答案速查，再逐题给出答案与解析。解析不只给结论，更说明“为什么这样做、易错在哪里”，方便自查与二次巩固。'),
-        ('**使用建议**', '第一遍按模块限时完成，选择题与填空简答每题 1～2 分钟，实验探究题每题 5～8 分钟；第二遍只做错题，并在错题表中写明错因与对应复习实验；考前重点回看错题与解析中的规范表述。'),
+        ('**使用建议**', '每个模块先读“高考相关知识回顾”再限时训练：选择题与填空简答每题 1～2 分钟，实验探究题每题 5～8 分钟；第二遍只做错题，并在错题表中写明错因与对应复习实验；考前重点回看错题、解析中的规范表述以及《复习全书》附录六、附录七。'),
         ('**答题要求**', '选择题将答案填在题号前的括号内；填空题在横线上作答，注意单位、有效数字、化学用语书写规范；实验探究题按“材料等量且相同→分组→对照→条件相同且适宜→观测指标→取平均→结论”的逻辑分点作答。'),
         ('**关于插图**', '本册少量实验配图全部直接截取自人教版教材，仅用于设置情境与识图题，每幅图下均标注教材、页码与图号/栏目；其余题目通过文字描述装置与数据，不依赖额外图片。'),
     ]:
@@ -178,6 +186,13 @@ def add_question_module(doc, mod, S):
     p = doc.add_paragraph(); para_fmt(p, before=2, after=3, line=1.38, left=0.15, right=0.15)
     shade_paragraph(p, cfg['light']); add_left_border(p, cfg['primary'], 20, 7)
     add_rich(p, mod['intro'], size=9.4, color='334155', bold_color='132238')
+    # 高考相关知识回顾
+    mk = WORKBOOK_KNOWLEDGE.get(subject, {}).get(mod['module']) or []
+    if mk:
+        p = doc.add_paragraph(); para_fmt(p, before=3, after=1, line=1.1, keep_next=True)
+        r = p.add_run('高考相关知识回顾'); set_run_font(r, '微软雅黑', 'Calibri', 9.5, True, cfg['primary'])
+        for b in mk:
+            add_bullet_para(doc, b, size=8.55, color='222222', bullet='·', bullet_color=cfg['accent'], left=0.38, after=0.8, line=1.2, bold_color=cfg['primary'])
     # 小提示
     p = doc.add_paragraph(); para_fmt(p, before=1, after=1, line=1.15)
     r = p.add_run('本模块 8 题：1～3 选择题　4～6 填空与简答　7～8 实验探究/综合应用　　（答案见书末）'); set_run_font(r, '宋体', 'Calibri', 7.8, False, MUTED)

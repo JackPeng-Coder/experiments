@@ -18,6 +18,18 @@ from biology_data import BIOLOGY
 from biology_extra import BIO_QUICK, PRACTICE_BY_MODULE
 from general_content import GENERAL_INTRO, GENERAL_SECTIONS, SAFETY_TABLE, PHENOMENA_TABLE, ANSWER_TABLE
 from extra_content import EXTRA_TABLE
+from gaokao_physics import EXP_RELATED as _ER_P, MODULE_KNOWLEDGE as _MK_P
+from gaokao_chemistry import EXP_RELATED as _ER_C, MODULE_KNOWLEDGE as _MK_C
+from gaokao_biology import EXP_RELATED as _ER_B, MODULE_KNOWLEDGE as _MK_B
+from gaokao_appendices import GAOKAO_FORMULA_TABLE, GAOKAO_MISTAKE_TABLE
+
+EXP_RELATED = {}
+for _d in (_ER_P, _ER_C, _ER_B):
+    EXP_RELATED.update(_d)
+MODULE_KNOWLEDGE = {}
+for _d in (_MK_P, _MK_C, _MK_B):
+    for _subj, _mods in _d.items():
+        MODULE_KNOWLEDGE.setdefault(_subj, {}).update(_mods)
 
 OUT_DOCX = '高中理化生实验复习全书.docx'
 FIG_DIR = 'assets/figs'
@@ -186,7 +198,7 @@ def add_cover(doc):
     r = p.add_run('高考实验复习全书'); set_run_font(r, '微软雅黑', 'Calibri', 14, False, '333333')
     p = doc.add_paragraph(); para_fmt(p, before=0, after=16, line=1.0); add_bottom_border(p, '111111', 8, 1)
     p = doc.add_paragraph(); para_fmt(p, before=0, after=12, line=1.55, right=0.5)
-    add_rich(p, '依据人民教育出版社《普通高中教科书》（2019年版）16册教材编写，系统梳理85个核心实验、9项模型·调查实践与16篇本册速查。每个核心实验独立成页，按“教材溯源—原理装置—操作流程—现象结论—易错注意—高考延伸”编排，不选编例题与习题。', size=11, color='222222')
+    add_rich(p, '依据人民教育出版社《普通高中教科书》（2019年版）16册教材编写，系统梳理85个核心实验、9项模型·调查实践与16篇本册速查，并配“本模块高考知识网络”“高考相关知识”与附录五至七高考拓展。每个核心实验另起一页，按“教材溯源—原理装置—操作流程—现象结论—高考相关知识—易错注意—高考延伸”编排，不选编例题与习题。', size=11, color='222222')
     rows = [
         ['物理', '6册', '24个核心实验', '力学、电学、热学、光学、原子物理'],
         ['化学', '5册', '34个核心实验', '元素化合物、反应原理、物质结构、有机化学'],
@@ -251,8 +263,8 @@ def add_front_matter(doc):
     add_body_paragraph(doc, '这是一本专门为高考实验复习编写的“实验知识手册”，不是教材的替代品，也不是习题集。它把人教版高中物理、化学、生物学教材中的实验按“核心实验＋速查表”重新组织，帮你在有限时间内把实验原理、装置、操作、现象、结论、误差与拓展一次串清。', size=10.0, after=2.5, line=1.42)
     for label, text in [
         ('**覆盖范围**', '依据人民教育出版社 2019 年版普通高中教科书，共 16 册：物理 6 册、化学 5 册、生物学 5 册。正文精讲 85 个核心实验；生物学 9 项“模型·调查·实践”活动以精要表完整覆盖；各册其余演示实验、做一做、拓展学习与科学史经典实验收入“本册其他实验与科学史速查”。'),
-        ('**体例结构**', '每个核心实验独立成页：页首标注教材位置、实验类型与核心方法；正文按“实验原理—器材/试剂与装置—操作流程—现象·数据·结论—易错·注意—高考延伸”展开；配图一律使用教材原图，并逐图注明教材、页码与图号。'),
-        ('**使用建议**', '一轮复习按教材顺序逐页过，重点看“操作流程”和“易错·注意”；二轮复习按“高考延伸”和高频设问回扣原理；考前重点回看每页底部的“易错·注意”“高考延伸”、每册速查表与附录中的现象、安全、答题模板。'),
+        ('**体例结构**', '每个核心实验另起一页：页首标注教材位置、实验类型与核心方法；正文按“实验原理—器材/试剂与装置—操作流程—现象·数据·结论—高考相关知识—易错·注意—高考延伸”展开；每一教材模块开头设“本模块高考知识网络”，把本册高频概念、公式与实验方法集中串联；配图一律使用教材原图，并逐图注明教材、页码与图号。'),
+        ('**使用建议**', '一轮复习按教材顺序逐页过，重点看“操作流程”“高考相关知识”和“易错·注意”；二轮复习按“本模块高考知识网络”和“高考延伸”回扣原理与高频设问；考前重点回看每页底部的“易错·注意”“高考延伸”、每册速查表、附录五至七（教材之外拓展、核心公式与二级结论、高频失分点与规范表述）。'),
         ('**关于插图**', '全书所有插图均直接截取自所附人教版教材 PDF，仅裁去周围正文，保留图表本体，未重绘、未替换、未使用网络图片；部分图片保留教材原有图中文字与图注。每幅图下均标注教材出处，插图来源索引见附录四。'),
         ('**编写原则**', '不选编例题、不附练习题、不押题；对教材没有明确给出而高考常作拓展的内容（如误差方向、替代方案、定量计算），以“高考延伸”提示，做到“源于教材、略高于教材”。'),
     ]:
@@ -428,6 +440,12 @@ def add_experiment(doc, exp, subject):
     add_label_doc(doc, '现象·数据·结论', cfg, before=5)
     for b in exp['results']:
         add_bullet_para(doc, b, size=9.4, bullet='·', bullet_color=accent, left=0.42, after=1.1, line=1.24, bold_color=primary)
+    # 高考相关知识（充分拓展）
+    rel = EXP_RELATED.get(exp['id']) or []
+    if rel:
+        add_label_doc(doc, '高考相关知识', cfg, before=5)
+        for b in rel:
+            add_bullet_para(doc, b, size=8.75, color='222222', bullet='·', bullet_color=accent, left=0.42, after=1.0, line=1.22, bold_color=primary)
     # 底部提示框：白底、细线（易错灰色，延伸主题浅线/主题标签）
     spacer(doc, 3)
     has_notes = bool(exp.get('notes')); has_exam = bool(exp.get('exam'))
@@ -493,6 +511,13 @@ def add_module(doc, mod, S):
     add_h2_plain(doc, f"{mod['module_no']}　{mod['module']}", color=cfg['primary'], border=cfg['accent'], page_break=True, before=0, after=5, size=17.0)
     p = doc.add_paragraph(); para_fmt(p, before=2, after=6, line=1.42, left=0.0, right=0.0)
     add_rich(p, mod['intro'], size=9.7, color='111111', bold_color=cfg['primary'])
+    # 本模块高考知识网络
+    mk = MODULE_KNOWLEDGE.get(subject, {}).get(mod['module']) or []
+    if mk:
+        p = doc.add_paragraph(); para_fmt(p, before=4, after=2, line=1.1, keep_next=True)
+        r = p.add_run('本模块高考知识网络'); set_run_font(r, '微软雅黑', 'Calibri', 10.8, True, cfg['primary'])
+        for b in mk:
+            add_bullet_para(doc, b, size=8.85, color='111111', bullet='·', bullet_color=cfg['accent'], left=0.42, after=1.0, line=1.22, bold_color=cfg['primary'])
     p = doc.add_paragraph(); para_fmt(p, before=2, after=4, line=1.1, keep_next=True)
     r = p.add_run('本册核心实验一览'); set_run_font(r, '微软雅黑', 'Calibri', 11.0, True, cfg['primary'])
     rows = [[e['id'], e['title'], e['kind'], e['method']] for e in mod['exps']]
@@ -534,6 +559,14 @@ def add_appendices(doc, figure_list):
     add_body_paragraph(doc, '下表汇总教材正文未展开、但近年高考实验题频繁使用的仪器、方法、数据处理与严谨表述。它们是对教材主干知识的补充，不替代教材实验；复习时先掌握教材实验，再用本表查漏补缺。', size=9.0, after=4, line=1.35)
     add_data_table(doc, EXTRA_TABLE['headers'], EXTRA_TABLE['rows'], EXTRA_TABLE['widths'], header_fill=c['primary'], body_size=8.0, header_size=8.4,
                    alt_fill='F8FAFC', first_col_bold=True, bold_color=c['primary'])
+    add_h2_plain(doc, '附录六　高考核心公式与二级结论速查', color=c['primary'], border=c['accent'], before=0, after=4, size=13.5, page_break=True)
+    add_body_paragraph(doc, '本表按“学科—项目—公式/结论—适用条件”汇总三科高考高频公式与二级结论，既覆盖实验计算，也覆盖实验题常联系的主干理论；使用时要先确认公式成立条件，再代入数据和单位。', size=9.0, after=4, line=1.35)
+    add_data_table(doc, GAOKAO_FORMULA_TABLE['headers'], GAOKAO_FORMULA_TABLE['rows'], GAOKAO_FORMULA_TABLE['widths'], header_fill=c['primary'], body_size=7.75, header_size=8.4,
+                   alt_fill='F8FAFC', first_col_bold=True, center_cols=(0,), bold_color=c['primary'], body_line=1.18)
+    add_h2_plain(doc, '附录七　高考实验高频失分点与规范表述', color=c['primary'], border=c['accent'], before=0, after=4, size=13.5, page_break=True)
+    add_body_paragraph(doc, '本表把三科实验题中最常见的“会做但写错、看错、算错”逐条对照：左列为错误认识或错误表述，右列为规范表述与应对策略，适合考前逐条自查。', size=9.0, after=4, line=1.35)
+    add_data_table(doc, GAOKAO_MISTAKE_TABLE['headers'], GAOKAO_MISTAKE_TABLE['rows'], GAOKAO_MISTAKE_TABLE['widths'], header_fill=c['primary'], body_size=7.75, header_size=8.4,
+                   alt_fill='F8FAFC', first_col_bold=True, center_cols=(0,), bold_color=c['primary'], body_line=1.18)
     p = doc.add_paragraph(); para_fmt(p, before=7, after=0, line=1.2, align=WD_ALIGN_PARAGRAPH.CENTER)
     r = p.add_run('— 全书完 —'); set_run_font(r, '微软雅黑', 'Calibri', 9, False, MUTED)
 
